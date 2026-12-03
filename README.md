@@ -68,7 +68,9 @@ flowchart LR
 ```
 
 Install OpenImageIO and OpenColorIO command-line tools, then add both `skill/*`
-directories to the DCC-MCP skill path.
+directories to the DCC-MCP skill path. The output path must resolve to a different
+file from the input. The tools do not check whether another target already exists;
+choose a new output path to avoid risking an existing file.
 
 ## PyPI status: not published
 

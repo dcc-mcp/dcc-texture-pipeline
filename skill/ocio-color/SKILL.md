@@ -17,6 +17,8 @@ metadata:
 
 # OpenColorIO Color
 
-Validate the studio configuration before conversion. Pixel conversion writes a
-new output file and delegates color math to OpenImageIO compiled with OCIO.
+Validate the studio configuration before conversion. Pixel conversion delegates
+color math to OpenImageIO compiled with OCIO. Its resolved output path must differ
+from the input, but it does not check whether another target file already exists;
+choose a new output path to avoid risking an existing file.
 

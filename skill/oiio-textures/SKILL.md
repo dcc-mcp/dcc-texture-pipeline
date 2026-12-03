@@ -18,5 +18,7 @@ metadata:
 # OpenImageIO Textures
 
 Use deterministic OpenImageIO commands for image inspection and renderer-ready
-texture generation. Outputs are new files; source files are never overwritten.
+texture generation. The output path must differ from the resolved input path.
+The tool does not check whether a different output path already exists; choose
+a new path to avoid risking an existing file.
 
