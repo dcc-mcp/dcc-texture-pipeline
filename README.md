@@ -11,41 +11,56 @@ users may continue to use the MCP endpoint.
 
 ### Install or update the CLI
 
-`dcc-mcp-cli` is the preferred control path for every shell-capable agent. If
-it is missing, ask the user before installing the latest official release:
+`dccmcp` is the preferred control path for every shell-capable agent;
+`dcc-mcp-cli` remains a compatibility entry point. If `dccmcp` is missing, ask
+the user before installing an official release. Download the installer to a
+local file, inspect it, and only then execute it:
 
 ```bash
 # Linux/macOS
-curl -fsSL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.sh | sh
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+# After reviewing the file:
+sh ./install-cli.sh
 
 # Windows PowerShell
-powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.ps1 | iex"
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+# After reviewing the file and subject to the current execution policy:
+& .\install-cli.ps1
 ```
 
-Keep an official build current through the release manifest:
+The official installer validates the release manifest and CLI SHA-256. It is
+an integrity check, not a digital signature. Never pipe a remote installer
+directly into a shell or bypass the machine's script execution policy.
+
+Official release builds check for updates in the background. You can also
+check explicitly. Agents must ask the user before downloading or staging an
+update:
 
 ```bash
-dcc-mcp-cli update check
-dcc-mcp-cli update apply
+dccmcp update check
+dccmcp update apply --yes
 ```
 
-`update apply` downloads and stages the latest CLI for the next launch. It
-does not update a running `dcc-mcp-server`; update that server in its own
+`update apply --yes` downloads and stages the latest CLI for the next launch.
+It does not update a running `dcc-mcp-server`; update that server in its own
 environment.
 
 ```bash
-dcc-mcp-cli dcc-types
-dcc-mcp-cli list
-dcc-mcp-cli search --query "<task>" --dcc-type <host>
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{"key":"value"}'
+dccmcp dcc-types
+dccmcp list
+dccmcp search --query "<task>" --dcc-type <host>
+# Follow the returned next_step before calling the selected tool.
+dccmcp call <tool-slug> --require-gateway --agent-session-id <task-id> --json '{"key":"value"}'
 ```
 
 If the package skill is not active, call
-`dcc-mcp-cli load-skill <skill-name> --dcc-type <host>`. After the task,
-query `dcc-mcp-cli stats --range 24h --session-id <task-id>` and pass only
-bounded evidence to the `review_skill_improvement` prompt from
-`dcc-mcp-skills-creator`.
+`dccmcp load-skill <skill-name> --dcc-type <host>`. After the task, query
+`dccmcp stats --range 24h --session-id <task-id>` and pass only bounded
+evidence to the `review_skill_improvement` prompt from
+`dcc-mcp-skills-creator`. Check `stats_coverage`; a zero count does not prove
+that no calls ran.
 
 
 Deterministic, DCC-neutral texture processing built on OpenImageIO and
@@ -67,10 +82,17 @@ flowchart LR
     T --> D[Maya Blender Houdini 3ds Max Unreal]
 ```
 
-Install OpenImageIO and OpenColorIO command-line tools, then add both `skill/*`
-directories to the DCC-MCP skill path. The output path must resolve to a different
-file from the input. The tools do not check whether another target already exists;
-choose a new output path to avoid risking an existing file.
+Install OpenImageIO and OpenColorIO command-line tools, then install the skill
+packages through the CLI:
+
+```bash
+dccmcp load-skill oiio-textures --dcc-type python
+dccmcp load-skill ocio-color --dcc-type python
+```
+
+The output path must resolve to a different file from the input. The tools do
+not check whether another target already exists; choose a new output path to
+avoid risking an existing file.
 
 ## PyPI status: not published
 
